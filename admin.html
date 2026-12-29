@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin · MLBB VIP Queue</title>
+  <meta name="description" content="Antrean Mabar VIP Mobile Legends secara real-time.">
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="navbar">
+    <a class="brand" href="index.html"><img src="assets/logo.svg" alt="" width="34" height="34"><span>MLBB <b>VIP QUEUE</b></span></a>
+    <nav><a href="index.html">Beranda</a><button class="btn btn-small" id="logoutBtn" type="button" hidden>Keluar</button></nav>
+  </header>
+  <p id="notice" class="notice" role="alert" hidden></p>
+  <main>
+    <section id="loginView" class="card login" hidden>
+      <h1>Login Admin</h1>
+      <form id="loginForm" class="form-grid single">
+        <label>Email<input name="email" type="email" autocomplete="username" required></label>
+        <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
+        <button id="loginBtn" class="btn btn-primary" type="submit">Masuk</button>
+      </form>
+    </section>
+
+    <div id="adminView" hidden>
+      <h1>Dashboard Admin</h1>
+      <p class="muted">Masuk sebagai <span id="adminEmail"></span></p>
+    <section class="stats" id="statistik" aria-label="Dashboard statistik">
+      <div class="card stat"><span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-4 3-6 6.500-6s6.500 2 6.500 6M16 4.800a3.500 3.500 0 0 1 0 6.600M18 14.500c2.300.8 3.500 2.600 3.500 5.500"/></svg></span>
+        <div><p>Total Players</p><strong id="statPlayers">–</strong></div></div>
+      <div class="card stat"><span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l-2.500 2.500"/></svg></span>
+        <div><p>Waiting</p><strong id="statWaiting">–</strong></div></div>
+      <div class="card stat"><span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 6h10a4 4 0 0 1 4 4l1 6a2.500 2.500 0 0 1-4.500 1.500L16 16H8l-1.500 1.500A2.500 2.500 0 0 1 2 16l1-6a4 4 0 0 1 4-4ZM8 9v4M6 11h4M15.500 10h.01M17.500 12h.01"/></svg></span>
+        <div><p>Matches Left</p><strong id="statMatches">–</strong></div></div>
+      <div class="card stat"><span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-2M3 6c0 1 1 2 2 2h15a1 1 0 0 1 1 1v3h-5a2.500 2.500 0 0 0 0 5h5"/></svg></span>
+        <div><p>Revenue</p><strong id="statIncome">–</strong></div></div>
+    </section>
+    <p class="active-line"><strong id="activeCount">–</strong> pemain masih punya antrean</p>
+      <section class="card">
+        <h2>Link Overlay Live</h2>
+        <p class="muted">Tempel link ini sebagai Browser Source / Web widget di aplikasi streaming.</p>
+        <div class="copy-row">
+          <input id="overlayUrl" readonly aria-label="Link overlay">
+          <button class="btn btn-primary" id="copyOverlayBtn" type="button">Salin link</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Tambah Pemain</h2>
+        <form id="addForm" class="form-grid" novalidate>
+          <label>ID Mobile Legends<input name="mlId" inputmode="numeric" placeholder="123456789"></label>
+          <label>Username<input name="username" maxlength="30" placeholder="Player123"></label>
+          <label>Jatah bermain (match)<input name="totalMatch" type="number" min="1" placeholder="5"></label>
+          <label>Pembayaran (Rp)<input name="payment" type="number" min="0" placeholder="25000"></label>
+          <button class="btn btn-primary" type="submit">Simpan pemain</button>
+        </form>
+      </section>
+
+      <section id="antrean">
+        <h2>Kelola Antrean</h2>
+      <div class="filters">
+        <input id="search" type="search" placeholder="Cari username atau ID ML" aria-label="Cari pemain">
+        <select id="statusFilter" aria-label="Filter status">
+          <option value="all">Semua status</option>
+          <option value="waiting">Menunggu</option>
+          <option value="playing">Sedang Bermain</option>
+          <option value="done">Selesai</option>
+        </select>
+        <select id="order" aria-label="Urutkan">
+          <option value="oldest">Daftar terlama</option>
+          <option value="newest">Daftar terbaru</option>
+        </select>
+      </div>
+        <div class="toolbar">
+          <button class="btn btn-small" id="selectAllBtn" type="button">Pilih semua</button>
+          <button class="btn btn-small" id="unselectBtn" type="button">Batalkan pilihan</button>
+          <button class="btn btn-small" id="resetBtn" type="button">Reset pilihan &amp; filter</button>
+        </div>
+        <div id="playerList" class="player-list"></div>
+        <div class="action-bar">
+          <div class="summary"><strong id="selectedCount">0 pemain dipilih</strong><span id="selectedNames"></span></div>
+          <button class="btn" id="playingBtn" type="button" disabled>Sedang Bermain</button>
+          <button class="btn" id="waitingBtn" type="button" disabled>Menunggu</button>
+          <button class="btn btn-primary" id="finishBtn" type="button" disabled>Selesai 1 Match</button>
+        </div>
+      </section>
+
+      <section id="riwayat">
+        <h2>Riwayat Pertandingan</h2>
+        <div class="card table-wrap"><table>
+          <thead><tr><th>Pemain</th><th>ID ML</th><th>Dikurangi</th><th>Waktu</th><th>Admin</th></tr></thead>
+          <tbody id="historyBody"></tbody>
+        </table></div>
+        <button class="btn btn-small" id="moreHistoryBtn" type="button" hidden>Muat lebih banyak</button>
+      </section>
+    </div>
+  </main>
+  <footer>
+    <p><b>MLBB VIP Queue</b> · Antrean Mabar VIP</p>
+    <p>Situs komunitas, tidak berafiliasi dengan Moonton.</p>
+  </footer>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.26.39/dist/sweetalert2.all.min.js"></script>
+  <script type="module" src="js/admin.js"></script>
+</body>
+</html>
